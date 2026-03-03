@@ -1,0 +1,175 @@
+const pages = document.querySelectorAll('.page');
+
+function goTo(pageId) {
+    pages.forEach(p => p.classList.remove('active'));
+    document.getElementById(pageId).classList.add('active');
+}
+
+goTo('languagePage');
+
+function setLanguage(lang) {
+    localStorage.setItem('language', lang);
+    goTo('loginPage');
+}
+
+function showSolution() {
+    const city = document.getElementById('city').value;
+    const problem = document.getElementById('problem').value;
+    const box = document.getElementById('solutionBox');
+
+    if (city && problem) {
+        box.innerHTML = `
+        <h3>Nearby Municipal Offices for ${city}</h3>
+        <p>✔️ ${city} Plastic Waste Management Center<br>
+        ✔️ ${city} Municipal Recycling Unit<br>
+        ✔️ Contact Local Municipality for pickup services.</p>
+        <p><strong>Solution:</strong> ${problem.length > 20 ? 'Community awareness and improved waste disposal recommended.' : 'Please provide more details for better solutions.'}</p>
+        `;
+    } else {
+        box.innerHTML = '<p style="color:red;">Please fill all the fields.</p>';
+    }
+}
+const questions = [
+  {
+    symbol: "♻️",
+    question: "What does the recycling symbol mean?",
+    options: ["Reuse", "Reduce", "Recycle", "Refuse"],
+    answer: 2
+  },
+  {
+    symbol: "🔁",
+    question: "Which symbol represents recycling loop?",
+    options: ["♻️", "🔁", "♨️", "🌀"],
+    answer: 1
+  },
+  {
+    symbol: "🗑️",
+    question: "What should you do before recycling plastic?",
+    options: ["Crush it", "Wash it", "Throw it", "Burn it"],
+    answer: 1
+  },
+  {
+    symbol: "🚯",
+    question: "What does this sign mean?",
+    options: ["No dumping", "Recycle only", "Burn plastics", "Compost here"],
+    answer: 0
+  },
+  {
+    symbol: "🏭",
+    question: "Where is plastic recycled?",
+    options: ["Factory", "Shop", "Home", "School"],
+    answer: 0
+  },
+  {
+    symbol: "🌊",
+    question: "Why is plastic in oceans dangerous?",
+    options: ["It floats", "It’s colorful", "It harms marine life", "It dissolves"],
+    answer: 2
+  },
+  {
+    symbol: "📦",
+    question: "Which is recyclable?",
+    options: ["Plastic bags", "Food waste", "Cardboard box", "Styrofoam"],
+    answer: 2
+  },
+  {
+    symbol: "♻️",
+    question: "Which number code on plastic is safest to recycle?",
+    options: ["1 (PET)", "6 (PS)", "7 (Other)", "4 (LDPE)"],
+    answer: 0
+  },
+  {
+    symbol: "🛍️",
+    question: "What is an eco-friendly alternative to plastic bags?",
+    options: ["Paper bag", "Polythene bag", "Plastic box", "Thermocol bag"],
+    answer: 0
+  }
+];
+
+let currentQuestion = 0;
+let selectedAnswers = [];
+
+const startBtn = document.getElementById("start-btn");
+const quizContainer = document.getElementById("quiz-container");
+const questionText = document.getElementById("question-text");
+const optionsContainer = document.getElementById("options-container");
+const resultText = document.getElementById("result-text");
+const questionSymbol = document.getElementById("question-symbol");
+const prevBtn = document.getElementById("prev-btn");
+const nextBtn = document.getElementById("next-btn");
+const congratsScreen = document.getElementById("congrats-screen");
+const answersScreen = document.getElementById("answers-screen");
+const answersList = document.getElementById("answers-list");
+
+function loadQuestion(index) {
+  const q = questions[index];
+  questionText.textContent = q.question;
+  questionSymbol.textContent = q.symbol;
+  optionsContainer.innerHTML = "";
+  resultText.textContent = "";
+
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.textContent = opt;
+    btn.onclick = () => {
+      selectedAnswers[index] = i;
+      if (i === q.answer) {
+        resultText.textContent = "Oops! Your answer is correct ✅";
+        resultText.style.color = "green";
+      } else {
+        resultText.textContent = "Oops! Your answer is incorrect ❌";
+        resultText.style.color = "red";
+      }
+    };
+    optionsContainer.appendChild(btn);
+  });
+
+  prevBtn.style.display = index > 0 ? "inline-block" : "none";
+  nextBtn.textContent = index === questions.length - 1 ? "Finish" : "Next";
+}
+
+startBtn.onclick = () => {
+  document.getElementById("start-screen").style.display = "none";
+  quizContainer.style.display = "block";
+  loadQuestion(0);
+};
+
+nextBtn.onclick = () => {
+  if (currentQuestion < questions.length - 1) {
+    currentQuestion++;
+    loadQuestion(currentQuestion);
+  } else {
+    quizContainer.style.display = "none";
+    congratsScreen.style.display = "block";
+  }
+};
+
+prevBtn.onclick = () => {
+  if (currentQuestion > 0) {
+    currentQuestion--;
+    loadQuestion(currentQuestion);
+  }
+};
+
+document.getElementById("view-answers-btn").onclick = () => {
+  congratsScreen.style.display = "none";
+  answersScreen.style.display = "block";
+  answersList.innerHTML = "";
+  questions.forEach((q, i) => {
+    const li = document.createElement("li");
+    li.textContent = `${q.symbol} Q${i + 1}: ${q.question} → Correct: ${q.options[q.answer]}`;
+    answersList.appendChild(li);
+  });
+};
+
+function resetGame() {
+  currentQuestion = 0;
+  selectedAnswers = [];
+  answersScreen.style.display = "none";
+  congratsScreen.style.display = "none";
+  quizContainer.style.display = "block";
+  loadQuestion(0);
+}
+
+document.getElementById("play-again-btn").onclick = resetGame;
+document.getElementById("play-again-btn-2").onclick = resetGame;
